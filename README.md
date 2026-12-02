@@ -4,7 +4,13 @@ Skid is an [Agent Skills](https://agentskills.io/specification) package for port
 
 ## Install globally with npx
 
-Run from this directory with Node.js 22.20 or later:
+Install from the [skills.sh pack](https://www.skills.sh/p/8OtDQYE4EAwqBRyw) with Node.js 22.20 or later:
+
+```sh
+npx skills add https://skills.sh/p/8OtDQYE4EAwqBRyw --global --all
+```
+
+To install from a local checkout or extracted copy, run this from the package directory:
 
 ```sh
 npx skills add ./skills/skid --global --all
