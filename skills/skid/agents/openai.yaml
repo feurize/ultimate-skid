@@ -1,0 +1,14 @@
+interface:
+  display_name: Skid
+  short_description: Port features and reproduce software behavior
+  default_prompt: Use $skid to bring this feature into the current project and verify
+    that it behaves like the source.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
