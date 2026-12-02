@@ -4,9 +4,17 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$source = Join-Path $PSScriptRoot 'skills/skid'
-if (-not (Test-Path -LiteralPath (Join-Path $source 'SKILL.md') -PathType Leaf)) {
-    throw "Missing skill at $source"
+$sourceRoot = Join-Path $PSScriptRoot 'skills'
+$sources = @(Get-ChildItem -LiteralPath $sourceRoot -Directory | Where-Object {
+    $_.Name -eq 'skid' -or $_.Name -like 'skid-*'
+})
+if ($sources.Count -eq 0) {
+    throw "No skills found at $sourceRoot"
+}
+foreach ($source in $sources) {
+    if (-not (Test-Path -LiteralPath (Join-Path $source.FullName 'SKILL.md') -PathType Leaf)) {
+        throw "Missing SKILL.md at $($source.FullName)"
+    }
 }
 
 if (-not $SkillRoot) {
@@ -24,26 +32,35 @@ if (-not $SkillRoot) {
 
 $status = 0
 foreach ($root in $SkillRoot) {
-    $destination = Join-Path $root 'skid'
-    if (Get-Item -LiteralPath $destination -Force -ErrorAction SilentlyContinue) {
-        Write-Output "Kept existing $destination"
-        continue
-    }
-
     try {
         New-Item -Path $root -ItemType Directory -Force | Out-Null
-        New-Item -Path $destination -ItemType Directory | Out-Null
-        try {
-            Get-ChildItem -LiteralPath $source -Force |
-                Copy-Item -Destination $destination -Recurse -Force
-        } catch {
-            Remove-Item -LiteralPath $destination -Recurse -Force
-            throw
-        }
-        Write-Output "Installed $destination"
     } catch {
         Write-Error -Message $_.Exception.Message -ErrorAction Continue
         $status = 1
+        continue
+    }
+
+    foreach ($source in $sources) {
+        $destination = Join-Path $root $source.Name
+        if (Get-Item -LiteralPath $destination -Force -ErrorAction SilentlyContinue) {
+            Write-Output "Kept existing $destination"
+            continue
+        }
+
+        try {
+            New-Item -Path $destination -ItemType Directory | Out-Null
+            try {
+                Get-ChildItem -LiteralPath $source.FullName -Force |
+                    Copy-Item -Destination $destination -Recurse -Force
+            } catch {
+                Remove-Item -LiteralPath $destination -Recurse -Force
+                throw
+            }
+            Write-Output "Installed $destination"
+        } catch {
+            Write-Error -Message $_.Exception.Message -ErrorAction Continue
+            $status = 1
+        }
     }
 }
 exit $status
